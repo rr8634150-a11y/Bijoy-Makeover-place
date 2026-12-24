@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIJOY MAKEOVER PLACE</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#101827;
+ color:white;
+ text-align:center;
+}
+header{
+ background:#d4a72c;
+ color:#111;
+ padding:25px 10px;
+}
+header h1{margin:0;font-size:27px}
+nav{
+ background:#202c40;
+ padding:12px;
+}
+nav a{
+ color:white;
+ margin:8px;
+ text-decoration:none;
+}
+section{
+ padding:20px 12px;
+ margin:12px;
+ background:#1d2a3d;
+ border-radius:12px;
+}
+h2{color:#f5c84c}
+.price{
+ background:#293a53;
+ padding:12px;
+ margin:8px;
+ border-radius:8px;
+}
+input,select,button{
+ width:95%;
+ padding:13px;
+ margin:7px;
+ border:0;
+ border-radius:7px;
+ font-size:16px;
+}
+button{
+ background:#e5b83d;
+ font-weight:bold;
+}
+.whatsapp{background:#20c767;color:white}
+.admin{background:#344e70;color:white}
+#adminPanel{display:none}
+#notice{
+ color:#ffe16b;
+ font-weight:bold;
+}
+footer{
+ padding:20px;
+ background:#080d16;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>BIJOY MAKEOVER PLACE</h1>
+<p>MEN'S SALON & HAIR STYLE</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#prices">Prices</a>
+<a href="#booking">Booking</a>
+<a href="#contact">Contact</a>
+</nav>
+
+<section>
+<h2>🌐 Language / ভাষা</h2>
+<select id="language" onchange="changeLanguage()">
+<option value="en">English</option>
+<option value="bn">বাংলা</option>
+<option value="hi">हिंदी</option>
+</select>
+</section>
+
+<section id="home">
+<h2 id="welcome">Welcome to BIJOY MAKEOVER PLACE</h2>
+<p>Professional Men's Salon</p>
+</section>
+
+<section id="prices">
+<h2>OUR PRICE LIST</h2>
+
+<h3>✂ Haircut</h3>
+<div class="price">Haircut - ₹120</div>
+<div class="price">Premium Haircut - ₹150</div>
+<div class="price">Special Haircut - ₹250</div>
+
+<h3>🧔 Beard Trim</h3>
+<div class="price">Beard Trim - ₹80</div>
+<div class="price">Premium Beard - ₹100</div>
+
+<h3>💆 Hair Spa</h3>
+<div class="price">Hair Spa Basic - ₹550</div>
+<div class="price">Hair Spa Premium - ₹650</div>
+<div class="price">Hair Spa Special - ₹750</div>
+</section>
+
+<section id="booking">
+<h2 id="bookingTitle">Online Booking</h2>
+
+<input id="customer" placeholder="Customer Name">
+
+<input id="phone" placeholder="Phone Number"
+type="tel">
+
+<select id="service">
+<option value="">Select Service</option>
+<option value="Haircut - ₹120">Haircut ₹120</option>
+<option value="Premium Haircut - ₹150">Haircut ₹150</option>
+<option value="Special Haircut - ₹250">Haircut ₹250</option>
+<option value="Beard Trim - ₹80">Beard ₹80</option>
+<option value="Premium Beard - ₹100">Beard ₹100</option>
+<option value="Hair Spa - ₹550">Hair Spa ₹550</option>
+<option value="Premium Hair Spa - ₹650">Hair Spa ₹650</option>
+<option value="Special Hair Spa - ₹750">Hair Spa ₹750</option>
+</select>
+
+<input type="date" id="date">
+<input type="time" id="time">
+
+<button onclick="bookNow()" class="whatsapp">
+BOOK ON WHATSAPP
+</button>
+
+<p id="message"></p>
+</section>
+
+<section id="contact">
+<h2>Contact Us</h2>
+<p>BIJOY MAKEOVER PLACE</p>
+<p>Phone: 7099656063</p>
+<button onclick="window.open('tel:7099656063')">
+Call Now
+</button>
+</section>
+
+<section>
+<h2>ADMIN PANEL</h2>
+<input id="password" type="password"
+placeholder="Admin Password">
+<button class="admin" onclick="login()">
+Admin Login
+</button>
+
+<div id="adminPanel">
+<h2>📢 Booking Notifications</h2>
+<p id="notice">No new booking</p>
+<h3>Customer Booking List</h3>
+<div id="bookingList"></div>
+<button onclick="logout()">Logout</button>
+<button onclick="clearBookings()">Clear All Bookings</button>
+</div>
+</section>
+
+<footer>
+<p>© 2026 BIJOY MAKEOVER PLACE</p>
+<p>All Rights Reserved</p>
+</footer>
+
+<script>
+let bookings = JSON.parse(
+localStorage.getItem("bijoyBookings") || "[]"
+);
+
+function saveBookings(){
+localStorage.setItem(
+"bijoyBookings",JSON.stringify(bookings)
+);
+}
+
+function bookNow(){
+
+let name=document.getElementById("customer").value.trim();
+let phone=document.getElementById("phone").value.trim();
+let service=document.getElementById("service").value;
+let date=document.getElementById("date").value;
+let time=document.getElementById("time").value;
+
+if(!name || !phone || !service || !date || !time){
+alert("Please fill all details");
+return;
+}
+
+let booking={
+name:name,
+phone:phone,
+service:service,
+date:date,
+time:time,
+seen:false
+};
+
+bookings.push(booking);
+saveBookings();
+
+let message=
+"New Salon Booking%0A"+
+"Name: "+encodeURIComponent(name)+"%0A"+
+"Phone: "+encodeURIComponent(phone)+"%0A"+
+"Service: "+encodeURIComponent(service)+"%0A"+
+"Date: "+encodeURIComponent(date)+"%0A"+
+"Time: "+encodeURIComponent(time);
+
+document.getElementById("message").innerText=
+"Booking saved! WhatsApp is opening.";
+
+window.open(
+"https://wa.me/917099656063?text="+message,
+"_blank"
+);
+}
+
+function login(){
+let pass=document.getElementById("password").value;
+
+if(pass==="1234"){
+document.getElementById("adminPanel").style.display="block";
+showBookings();
+}else{
+alert("Wrong Password");
+}
+}
+
+function showBookings(){
+
+let list=document.getElementById("bookingList");
+list.innerHTML="";
+
+let unread=0;
+
+bookings.forEach((b,i)=>{
+
+if(!b.seen) unread++;
+
+let div=document.createElement("div");
+div.className="price";
+
+let details=document.createElement("p");
+details.textContent=
+"Name: "+b.name+
+" | Phone: "+b.phone+
+" | Service: "+b.service+
+" | Date: "+b.date+
+" | Time: "+b.time;
+
+div.appendChild(details);
+list.appendChild(div);
+
+b.seen=true;
+});
+
+document.getElementById("notice").innerText=
+unread+" New Booking Notification";
+
+saveBookings();
+}
+
+function logout(){
+document.getElementById("adminPanel").style.display="none";
+document.getElementById("password").value="";
+}
+
+function clearBookings(){
+if(confirm("Delete all bookings?")){
+bookings=[];
+saveBookings();
+showBookings();
+}
+}
+
+function changeLanguage(){
+
+let lang=document.getElementById("language").value;
+
+let text={
+en:{
+welcome:"Welcome to BIJOY MAKEOVER PLACE",
+booking:"Online Booking"
+},
+bn:{
+welcome:"বিজয় মেকওভার প্লেসে স্বাগতম",
+booking:"অনলাইন বুকিং"
+},
+hi:{
+welcome:"BIJOY MAKEOVER PLACE में आपका स्वागत है",
+booking:"ऑनलाइन बुकिंग"
+}
+};
+
+document.getElementById("welcome").innerText=
+text[lang].welcome;
+
+document.getElementById("bookingTitle").innerText=
+text[lang].booking;
+}
+</script>
+
+</body>
+</html>

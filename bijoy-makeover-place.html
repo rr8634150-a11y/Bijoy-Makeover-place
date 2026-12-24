@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bijoy Makeover Place</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:white;font-family:Arial;text-align:center}
+header,footer{background:#000;padding:25px;border-bottom:2px solid gold}
+h1,h2,h3{color:gold}
+section{padding:22px 12px}
+.card{background:#222;border:1px solid gold;border-radius:12px;padding:18px;margin:12px auto;max-width:450px}
+input,select{width:95%;padding:13px;margin:8px;border-radius:7px;border:1px solid gold}
+button,.btn{background:gold;color:black;padding:12px 20px;border:0;border-radius:8px;font-weight:bold;margin:5px;text-decoration:none;display:inline-block}
+nav{background:#222;padding:15px;display:flex;justify-content:center;flex-wrap:wrap;gap:15px}
+nav a{color:gold;text-decoration:none}
+.hidden{display:none}
+.item{border:1px solid #777;padding:12px;margin:10px;border-radius:8px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+
+<header>
+<h1>BIJOY MAKEOVER PLACE</h1>
+<p>MEN'S SALON & GROOMING</p>
+<p>LOOK SMART • FEEL CONFIDENT</p>
+</header>
+
+<nav>
+<a href="#home">HOME</a>
+<a href="#prices">PRICES</a>
+<a href="#booking">BOOKING</a>
+<a href="#contact">CONTACT</a>
+<a href="#admin">ADMIN</a>
+</nav>
+
+<section id="home">
+<h2>WELCOME TO BIJOY</h2>
+<p>Professional Men's Haircut & Grooming</p>
+<a href="#booking" class="btn">BOOK NOW</a>
+</section>
+
+<section id="prices">
+<h2>OUR PRICE LIST</h2>
+<div class="card">
+<h3>✂️ Haircut</h3>
+<p>₹120 / ₹150 / ₹250</p>
+</div>
+<div class="card">
+<h3>🧔 Beard Trim</h3>
+<p>₹80 / ₹100</p>
+</div>
+</section>
+
+<section id="booking">
+<h2>ONLINE BOOKING</h2>
+<div class="card">
+<input id="customerName" placeholder="Customer Name">
+<input id="customerPhone" type="tel" placeholder="Phone Number">
+<select id="service">
+<option>Haircut ₹120</option>
+<option>Haircut ₹150</option>
+<option>Haircut ₹250</option>
+<option>Beard Trim ₹80</option>
+<option>Beard Trim ₹100</option>
+</select>
+<label>Date</label>
+<input id="bookDate" type="date">
+<label>Time</label>
+<input id="bookTime" type="time">
+<button onclick="saveBooking()">CONFIRM BOOKING</button>
+<p id="message"></p>
+</div>
+</section>
+
+<section id="contact">
+<h2>CONTACT US</h2>
+<p>Phone: 7099656063</p>
+<a class="btn" href="tel:7099656063">CALL NOW</a>
+<a class="btn" href="https://wa.me/917099656063">WHATSAPP</a>
+</section>
+
+<section id="admin">
+<h2>ADMIN PANEL</h2>
+<div class="card" id="loginBox">
+<h3>OWNER LOGIN</h3>
+<input id="adminPassword" type="password" placeholder="Enter Admin Password">
+<button onclick="login()">LOGIN</button>
+<p id="loginMessage"></p>
+</div>
+
+<div class="card hidden" id="adminPanel">
+<h2>ADMIN DASHBOARD</h2>
+<h3>Customer Booking List</h3>
+<div id="bookingList">No bookings yet.</div>
+<button onclick="clearBookings()">CLEAR ALL BOOKINGS</button>
+<button onclick="logout()">LOGOUT</button>
+</div>
+</section>
+
+<footer>
+<h2>BIJOY MAKEOVER PLACE</h2>
+<p>Men's Salon & Grooming</p>
+<p>7099656063</p>
+<p>© 2026 All Rights Reserved</p>
+</footer>
+
+<script>
+const ADMIN_PASSWORD = "1234";
+let bookings = JSON.parse(
+localStorage.getItem("bijoyBookings") || "[]"
+);
+
+function saveBooking(){
+let name=document.getElementById("customerName").value.trim();
+let phone=document.getElementById("customerPhone").value.trim();
+let service=document.getElementById("service").value;
+let date=document.getElementById("bookDate").value;
+let time=document.getElementById("bookTime").value;
+
+if(!name||!phone||!date||!time){
+alert("সব তথ্য পূরণ করুন");
+return;
+}
+
+let booking={
+name:name,
+phone:phone,
+service:service,
+date:date,
+time:time
+};
+
+bookings.push(booking);
+localStorage.setItem("bijoyBookings",JSON.stringify(bookings));
+
+let msg="New Booking - Bijoy Makeover Place\n"+
+"Name: "+name+"\n"+
+"Phone: "+phone+"\n"+
+"Service: "+service+"\n"+
+"Date: "+date+"\n"+
+"Time: "+time;
+
+document.getElementById("message").innerText=
+"Booking saved! WhatsApp খুলে পাঠিয়ে দিন।";
+
+renderBookings();
+
+window.open(
+"https://wa.me/917099656063?text="+encodeURIComponent(msg),
+"_blank"
+);
+}
+
+function login(){
+let pass=document.getElementById("adminPassword").value;
+if(pass===ADMIN_PASSWORD){
+document.getElementById("loginBox").classList.add("hidden");
+document.getElementById("adminPanel").classList.remove("hidden");
+renderBookings();
+}else{
+document.getElementById("loginMessage").innerText="Wrong Password!";
+}
+}
+
+function renderBookings(){
+let box=document.getElementById("bookingList");
+if(bookings.length===0){
+box.innerHTML="No bookings yet.";
+return;
+}
+box.innerHTML="";
+bookings.forEach((b,i)=>{
+let div=document.createElement("div");
+div.className="item";
+let title=document.createElement("h3");
+title.textContent="Booking "+(i+1);
+div.appendChild(title);
+["Name: "+b.name,"Phone: "+b.phone,
+"Service: "+b.service,"Date: "+b.date,
+"Time: "+b.time].forEach(t=>{
+let p=document.createElement("p");
+p.textContent=t;
+div.appendChild(p);
+});
+box.appendChild(div);
+});
+}
+
+function clearBookings(){
+if(confirm("Delete all booking records?")){
+bookings=[];
+localStorage.removeItem("bijoyBookings");
+renderBookings();
+}
+}
+
+function logout(){
+document.getElementById("adminPanel").classList.add("hidden");
+document.getElementById("loginBox").classList.remove("hidden");
+document.getElementById("adminPassword").value="";
+}
+</script>
+
+</body>
+</html>

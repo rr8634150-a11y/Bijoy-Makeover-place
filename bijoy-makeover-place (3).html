@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIJOY MAKEOVER PLACE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101827;color:white}
+header{background:#17243a;text-align:center;padding:25px 10px}
+header h1{color:#f5c542;margin:5px}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px}
+button{background:#e5b93b;color:#111;border:0;padding:11px 16px;border-radius:7px;font-weight:bold;cursor:pointer}
+section,.panel{background:#1b2b43;margin:15px auto;padding:18px;border-radius:12px;max-width:600px}
+h2{color:#f5c542}
+input,select{width:100%;padding:12px;margin:7px 0 14px;border-radius:6px;border:0;font-size:16px}
+label{display:block;margin-top:8px}
+.price{display:flex;justify-content:space-between;border-bottom:1px solid #526078;padding:10px 0}
+.hidden{display:none}
+.booking{background:#263954;padding:13px;margin:12px 0;border-radius:8px}
+.booking p{margin:7px 0;overflow-wrap:anywhere}
+.small{font-size:13px;color:#cbd5e1}
+.danger{background:#e05252;color:white}
+.green{background:#38a169;color:white}
+.status{font-weight:bold;color:#f5c542}
+footer{text-align:center;padding:20px;color:#cbd5e1}
+</style>
+</head>
+<body>
+
+<header>
+<h1>BIJOY MAKEOVER PLACE</h1>
+<p>MEN'S SALON • PROFESSIONAL SERVICE</p>
+</header>
+
+<nav>
+<button onclick="goTo('home')">Home</button>
+<button onclick="goTo('prices')">Price List</button>
+<button onclick="goTo('booking')">Book Now</button>
+<button onclick="goTo('adminLogin')">Admin Panel</button>
+</nav>
+
+<section id="home">
+<h2>Welcome to BIJOY MAKEOVER PLACE</h2>
+<p>আপনার পছন্দের Men's Salon-এ স্বাগতম।</p>
+<label>Language / ভাষা</label>
+<select id="language" onchange="changeLanguage()">
+<option value="bn">বাংলা</option>
+<option value="hi">हिंदी</option>
+<option value="en">English</option>
+</select>
+<p id="welcomeText">আমাদের এখানে উন্নতমানের সেলুন পরিষেবা পাওয়া যায়।</p>
+</section>
+
+<section id="prices">
+<h2>Our Price List</h2>
+<div class="price"><span>Hair Cut</span><b>₹120 / ₹150 / ₹250</b></div>
+<div class="price"><span>Beard Trim</span><b>₹80 / ₹100</b></div>
+<div class="price"><span>Hair Spa</span><b>₹550 / ₹650 / ₹750</b></div>
+</section>
+
+<section id="booking">
+<h2 id="bookingTitle">Book Your Appointment</h2>
+<form id="bookingForm">
+<label>Customer Name</label>
+<input id="customerName" type="text" placeholder="আপনার নাম লিখুন" required>
+
+<label>Phone Number</label>
+<input id="customerPhone" type="tel" placeholder="মোবাইল নম্বর" required>
+
+<label>Select Service</label>
+<select id="service" required>
+<option value="">Select Service</option>
+<option>Hair Cut - ₹120</option>
+<option>Hair Cut - ₹150</option>
+<option>Hair Cut - ₹250</option>
+<option>Beard Trim - ₹80</option>
+<option>Beard Trim - ₹100</option>
+<option>Hair Spa - ₹550</option>
+<option>Hair Spa - ₹650</option>
+<option>Hair Spa - ₹750</option>
+</select>
+
+<label>Booking Date</label>
+<input id="date" type="date" required>
+
+<label>Booking Time</label>
+<input id="time" type="time" required>
+
+<button type="submit">Book on WhatsApp</button>
+</form>
+<p class="small">বুকিং WhatsApp-এর মাধ্যমে পাঠানো হবে।</p>
+</section>
+
+<section id="adminLogin">
+<h2>Admin Login</h2>
+<label>Admin Password</label>
+<input id="adminPassword" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p id="loginMessage"></p>
+</section>
+
+<section id="adminPanel" class="hidden">
+<h2>Admin Panel</h2>
+<p>New Booking Notifications: <b id="notificationCount">0</b></p>
+<button onclick="showBookings()">Refresh Bookings</button>
+<button class="danger" onclick="logout()">Logout</button>
+<div id="bookingList"></div>
+</section>
+
+<footer>
+<p>BIJOY MAKEOVER PLACE</p>
+<p>WhatsApp: 7099656063</p>
+</footer>
+
+<script>
+const ADMIN_PASSWORD = "1234";
+const STORAGE_KEY = "bijoyBookings";
+
+function goTo(id){
+  document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+function getBookings(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  }catch(e){
+    return [];
+  }
+}
+
+function saveBookings(bookings){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(bookings));
+}
+
+function changeLanguage(){
+  const lang=document.getElementById("language").value;
+  const welcome=document.getElementById("welcomeText");
+  const title=document.getElementById("bookingTitle");
+
+  if(lang==="bn"){
+    welcome.textContent="আমাদের এখানে উন্নতমানের সেলুন পরিষেবা পাওয়া যায়।";
+    title.textContent="আপনার অ্যাপয়েন্টমেন্ট বুক করুন";
+  }else if(lang==="hi"){
+    welcome.textContent="हमारे यहां बेहतरीन सैलून सेवाएं उपलब्ध हैं।";
+    title.textContent="अपनी अपॉइंटमेंट बुक करें";
+  }else{
+    welcome.textContent="We provide professional salon services.";
+    title.textContent="Book Your Appointment";
+  }
+}
+
+document.getElementById("bookingForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const booking={
+    id:Date.now(),
+    name:document.getElementById("customerName").value.trim(),
+    phone:document.getElementById("customerPhone").value.trim(),
+    service:document.getElementById("service").value,
+    date:document.getElementById("date").value,
+    time:document.getElementById("time").value,
+    status:"Pending",
+    seen:false
+  };
+
+  const bookings=getBookings();
+  bookings.push(booking);
+  saveBookings(bookings);
+
+  const message=
+    "New Booking - BIJOY MAKEOVER PLACE%0A"+
+    "Name: "+encodeURIComponent(booking.name)+"%0A"+
+    "Phone: "+encodeURIComponent(booking.phone)+"%0A"+
+    "Service: "+encodeURIComponent(booking.service)+"%0A"+
+    "Date: "+encodeURIComponent(booking.date)+"%0A"+
+    "Time: "+encodeURIComponent(booking.time);
+
+  window.open("https://wa.me/917099656063?text="+message,"_blank");
+  alert("Booking saved! WhatsApp খুলে মেসেজ পাঠিয়ে দিন।");
+  this.reset();
+});
+
+function login(){
+  const password=document.getElementById("adminPassword").value;
+  if(password===ADMIN_PASSWORD){
+    document.getElementById("adminPanel").classList.remove("hidden");
+    document.getElementById("loginMessage").textContent="Login Successful";
+    showBookings();
+    goTo("adminPanel");
+  }else{
+    document.getElementById("loginMessage").textContent="ভুল Password!";
+  }
+}
+
+function logout(){
+  document.getElementById("adminPanel").classList.add("hidden");
+  document.getElementById("adminPassword").value="";
+  goTo("adminLogin");
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+
+function showBookings(){
+  let bookings=getBookings();
+  const newCount=bookings.filter(b=>!b.seen).length;
+  document.getElementById("notificationCount").textContent=newCount;
+
+  bookings=bookings.map(b=>({...b,seen:true,status:b.status||"Pending"}));
+  saveBookings(bookings);
+
+  const list=document.getElementById("bookingList");
+  list.innerHTML="";
+
+  if(bookings.length===0){
+    list.innerHTML="<p>এখনও কোনো বুকিং নেই।</p>";
+    return;
+  }
+
+  bookings.slice().reverse().forEach(b=>{
+    const div=document.createElement("div");
+    div.className="booking";
+    div.innerHTML=`
+      <p><b>Customer:</b> ${escapeHTML(b.name)}</p>
+      <p><b>Phone:</b> ${escapeHTML(b.phone)}</p>
+      <p><b>Service:</b> ${escapeHTML(b.service)}</p>
+      <p><b>Date:</b> ${escapeHTML(b.date)}</p>
+      <p><b>Time:</b> ${escapeHTML(b.time)}</p>
+      <p class="status">Status: ${escapeHTML(b.status||"Pending")}</p>
+      <label>Change Booking Status</label>
+      <select class="statusSelect">
+        <option value="Pending" ${b.status==="Pending"?"selected":""}>Pending — অপেক্ষমাণ</option>
+        <option value="Confirmed" ${b.status==="Confirmed"?"selected":""}>Confirmed — বুকিং নিশ্চিত</option>
+        <option value="Completed" ${b.status==="Completed"?"selected":""}>Completed — কাজ সম্পন্ন</option>
+      </select>
+      <button class="green editButton">Edit Booking</button>
+      <button class="danger deleteButton">Delete Booking</button>
+    `;
+
+    div.querySelector(".statusSelect").addEventListener("change",function(){
+      updateBooking(b.id,{status:this.value});
+      showBookings();
+    });
+
+    div.querySelector(".editButton").addEventListener("click",function(){
+      editBooking(b.id);
+    });
+
+    div.querySelector(".deleteButton").addEventListener("click",function(){
+      deleteBooking(b.id);
+    });
+
+    list.appendChild(div);
+  });
+
+  const deleteAll=document.createElement("button");
+  deleteAll.className="danger";
+  deleteAll.textContent="Delete All Bookings";
+  deleteAll.onclick=deleteAllBookings;
+  list.appendChild(deleteAll);
+}
+
+function updateBooking(id,changes){
+  const bookings=getBookings().map(b=>
+    b.id===id?{...b,...changes}:b
+  );
+  saveBookings(bookings);
+}
+
+function editBooking(id){
+  const b=getBookings().find(x=>x.id===id);
+  if(!b)return;
+
+  const name=prompt("Customer Name:",b.name);
+  if(name===null)return;
+  const phone=prompt("Phone Number:",b.phone);
+  if(phone===null)return;
+  const service=prompt("Service:",b.service);
+  if(service===null)return;
+  const date=prompt("Date (YYYY-MM-DD):",b.date);
+  if(date===null)return;
+  const time=prompt("Time (HH:MM):",b.time);
+  if(time===null)return;
+
+  updateBooking(id,{
+    name:name.trim(),
+    phone:phone.trim(),
+    service:service.trim(),
+    date:date.trim(),
+    time:time.trim()
+  });
+  showBookings();
+}
+
+function deleteBooking(id){
+  if(!confirm("এই বুকিংটি Delete করবেন?"))return;
+  saveBookings(getBookings().filter(b=>b.id!==id));
+  showBookings();
+}
+
+function deleteAllBookings(){
+  if(!confirm("সব বুকিং Delete করবেন?"))return;
+  saveBookings([]);
+  showBookings();
+}
+</script>
+
+</body>
+<audio id="backgroundSong" loop>
+  <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<button id="musicButton" onclick="toggleMusic()">
+  🎵 Music On
+</button>
+
+<script>
+const song = document.getElementById("backgroundSong");
+const musicButton = document.getElementById("musicButton");
+
+function toggleMusic() {
+  if (song.paused) {
+    song.play().then(() => {
+      musicButton.textContent = "🔊 Music Off";
+    }).catch(() => {
+      alert("গান চালানোর জন্য MP3 ফাইলটি পরীক্ষা করুন।");
+    });
+  } else {
+    song.pause();
+    musicButton.textContent = "🎵 Music On";
+  }
+}
+</script>
+
+
